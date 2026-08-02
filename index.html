@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중3 사회 탐구형 인구 피라미드 시뮬레이터</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom range slider thumb styling */
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        /* Transition animations */
+        .bar-transition {
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen pb-12">
+
+    <!-- Navigation & Header Bar -->
+    <header class="bg-indigo-700 text-white shadow-lg border-b border-indigo-800">
+        <div class="max-w-7xl mx-auto px-4 py-5 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-indigo-800/80 text-indigo-200 text-xs font-semibold px-3 py-1 rounded-full mb-1">
+                        <span>중학교 3학년 사회</span>
+                        <span>•</span>
+                        <span>Ⅱ. 세계의 인구 변동과 인구 문제</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2">
+                        <span>📊 탐구형 인구 피라미드 시뮬레이터</span>
+                    </h1>
+                </div>
+                <div class="text-xs sm:text-sm text-indigo-100 bg-indigo-800/50 p-2.5 rounded-lg border border-indigo-600/40">
+                    💡 **학습 목표**: 출산율과 기대수명의 변화가 인구 구조 및 부양비에 미치는 영향을 분석할 수 있다.
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+
+        <!-- Historical & Regional Presets -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                    ⚡ 빠르게 불러오는 주요 인구 시나리오 (프리셋)
+                </span>
+                <span class="text-xs text-slate-400">버튼을 클릭하면 해당 인구 모델의 조건이 설정됩니다.</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                <button onclick="applyPreset(4.5, 62, '1970년대 대한민국')" class="preset-btn px-3 py-2 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 border border-slate-200 rounded-xl text-left transition text-xs group">
+                    <div class="font-bold text-slate-700 group-hover:text-amber-700">1970년대 한국</div>
+                    <div class="text-[11px] text-slate-500">피라미드형 (다산소사)</div>
+                </button>
+                <button onclick="applyPreset(1.6, 72, '1990년대 대한민국')" class="preset-btn px-3 py-2 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 rounded-xl text-left transition text-xs group">
+                    <div class="font-bold text-slate-700 group-hover:text-emerald-700">1990년대 한국</div>
+                    <div class="text-[11px] text-slate-500">종형 (안정적 정체)</div>
+                </button>
+                <button onclick="applyPreset(0.72, 83.6, '2024년 현재 대한민국')" class="preset-btn px-3 py-2 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 border border-slate-200 rounded-xl text-left transition text-xs group">
+                    <div class="font-bold text-slate-700 group-hover:text-indigo-700">2024년 한국</div>
+                    <div class="text-[11px] text-slate-500">항아리형 (초저출생)</div>
+                </button>
+                <button onclick="applyPreset(0.65, 89, '2050년 미래 대한민국')" class="preset-btn px-3 py-2 bg-slate-50 hover:bg-rose-50 hover:border-rose-300 border border-slate-200 rounded-xl text-left transition text-xs group">
+                    <div class="font-bold text-slate-700 group-hover:text-rose-700">2050년 미래 예측</div>
+                    <div class="text-[11px] text-slate-500">역피라미드형 (초고령)</div>
+                </button>
+                <button onclick="applyPreset(5.2, 55, '개발도상국 모델')" class="preset-btn px-3 py-2 bg-slate-50 hover:bg-sky-50 hover:border-sky-300 border border-slate-200 rounded-xl text-left transition text-xs group">
+                    <div class="font-bold text-slate-700 group-hover:text-sky-700">개발도상국 모델</div>
+                    <div class="text-[11px] text-slate-500">초기 팽창형</div>
+                </button>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- LEFT PANEL: Interactive Sliders & Diagnostics (4 Cols) -->
+            <div class="lg:col-span-4 flex flex-col gap-6">
+                
+                <!-- Controls Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-3 mb-5 flex items-center justify-between">
+                        <span>🎛️ 변수 조절 슬라이더</span>
+                        <span id="scenarioLabel" class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-md">사용자 설정</span>
+                    </h2>
+
+                    <!-- Slider 1: Total Fertility Rate -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="fertilityInput" class="text-sm font-semibold text-slate-700">
+                                합계출산율 <span class="text-xs font-normal text-slate-400">(여성 1명당 출산수)</span>
+                            </label>
+                            <span class="text-lg font-extrabold text-indigo-600 bg-indigo-50 px-3 py-0.5 rounded-lg border border-indigo-100">
+                                <span id="fertilityVal">1.20</span><span class="text-xs font-normal text-slate-500 ml-0.5">명</span>
+                            </span>
+                        </div>
+                        <input type="range" id="fertilityInput" min="0.5" max="5.0" step="0.05" value="1.2"
+                            class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1.5 font-medium">
+                            <span>0.5명 (초저출생)</span>
+                            <span>2.1명 (인구 유지)</span>
+                            <span>5.0명 (고출생)</span>
+                        </div>
+                    </div>
+
+                    <!-- Slider 2: Life Expectancy -->
+                    <div class="mb-5">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="lifeExpInput" class="text-sm font-semibold text-slate-700">
+                                평균 기대수명 <span class="text-xs font-normal text-slate-400">(평균 수명)</span>
+                            </label>
+                            <span class="text-lg font-extrabold text-emerald-600 bg-emerald-50 px-3 py-0.5 rounded-lg border border-emerald-100">
+                                <span id="lifeExpVal">82</span><span class="text-xs font-normal text-slate-500 ml-0.5">세</span>
+                            </span>
+                        </div>
+                        <input type="range" id="lifeExpInput" min="50" max="95" step="1" value="82"
+                            class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1.5 font-medium">
+                            <span>50세</span>
+                            <span>75세</span>
+                            <span>95세 (장수 사회)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pyramid Type & Social Status Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">시뮬레이션 인구 구조 유형 진단</div>
+                        <div id="pyramidTypeBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200 mb-3">
+                            <span id="pyramidIcon">🏺</span>
+                            <span id="pyramidTypeName">항아리형 (저출생형)</span>
+                        </div>
+                        <p id="pyramidTypeDesc" class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            유소년층 비중이 줄어들고 노년층 비중이 점차 커지는 형태입니다. 출생아 수 감소로 미래 노동력 부족 문제가 예상됩니다.
+                        </p>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-slate-100">
+                        <div class="text-xs font-semibold text-slate-500 mb-2 flex justify-between">
+                            <span>고령화 사회 고령자 비중 구분</span>
+                            <span id="agingStatusText" class="font-bold text-indigo-600">고령사회</span>
+                        </div>
+                        <!-- Mini visual stage indicators -->
+                        <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                            <div id="stage1" class="py-1.5 rounded-lg bg-slate-100 text-slate-500 font-medium">고령화사회<br>(7% 이상)</div>
+                            <div id="stage2" class="py-1.5 rounded-lg bg-slate-100 text-slate-500 font-medium">고령사회<br>(14% 이상)</div>
+                            <div id="stage3" class="py-1.5 rounded-lg bg-slate-100 text-slate-500 font-medium">초고령사회<br>(20% 이상)</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- CENTER PANEL: Population Pyramid Visualization (5 Cols) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <span>📐 실시간 인구 피라미드</span>
+                        </h2>
+                        <!-- Legend -->
+                        <div class="flex items-center gap-3 text-xs font-semibold">
+                            <span class="flex items-center gap-1.5 text-blue-600">
+                                <span class="w-2.5 h-2.5 rounded-sm bg-blue-500 inline-block"></span>남성
+                            </span>
+                            <span class="flex items-center gap-1.5 text-rose-600">
+                                <span class="w-2.5 h-2.5 rounded-sm bg-rose-400 inline-block"></span>여성
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Age Group Color Legend Banner -->
+                    <div class="grid grid-cols-3 gap-1 my-3 text-[11px] text-center font-medium">
+                        <div class="bg-emerald-50 text-emerald-700 py-1 rounded border border-emerald-100">
+                            🟢 유소년 (0~14세)
+                        </div>
+                        <div class="bg-blue-50 text-blue-700 py-1 rounded border border-blue-100">
+                            🔵 생산연령 (15~64세)
+                        </div>
+                        <div class="bg-orange-50 text-orange-700 py-1 rounded border border-orange-100">
+                            🟠 노년 (65세+)
+                        </div>
+                    </div>
+
+                    <div class="relative w-full overflow-hidden pt-2">
+                        <!-- Age Bracket Rows Container -->
+                        <div id="pyramidRows" class="flex flex-col gap-1 text-xs">
+                            <!-- Dynamic rows will be inserted here by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- X-Axis Scale Indicator -->
+                <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between text-[11px] text-slate-400">
+                    <span>← 남성 비율 (%)</span>
+                    <span class="font-semibold text-slate-500">연령별 인구 구성</span>
+                    <span>여성 비율 (%) →</span>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: 3 Main Age Group Numbers & Dependency Ratios (3 Cols) -->
+            <div class="lg:col-span-3 flex flex-col gap-4">
+
+                <!-- 3 Main Age Group Percentages Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-3 mb-4">
+                        📊 연령층별 인구 비율
+                    </h2>
+
+                    <!-- Stacked Composition Bar -->
+                    <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex mb-5 shadow-inner">
+                        <div id="barYouth" class="bg-emerald-500 h-full transition-all duration-300" style="width: 20%" title="유소년 인구"></div>
+                        <div id="barWorking" class="bg-blue-600 h-full transition-all duration-300" style="width: 65%" title="생산연령 인구"></div>
+                        <div id="barElderly" class="bg-orange-500 h-full transition-all duration-300" style="width: 15%" title="노년 인구"></div>
+                    </div>
+
+                    <!-- 1. Youth Population -->
+                    <div class="p-3 bg-emerald-50/70 border border-emerald-100 rounded-xl mb-2.5 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-emerald-800">유소년 인구</div>
+                            <div class="text-[11px] text-emerald-600">0 ~ 14세</div>
+                        </div>
+                        <div class="text-right">
+                            <span id="percentYouth" class="text-xl font-extrabold text-emerald-700">00.0</span>
+                            <span class="text-xs font-bold text-emerald-600">%</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Working-Age Population -->
+                    <div class="p-3 bg-blue-50/70 border border-blue-100 rounded-xl mb-2.5 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-blue-800">생산연령 인구</div>
+                            <div class="text-[11px] text-blue-600">15 ~ 64세</div>
+                        </div>
+                        <div class="text-right">
+                            <span id="percentWorking" class="text-xl font-extrabold text-blue-700">00.0</span>
+                            <span class="text-xs font-bold text-blue-600">%</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Elderly Population -->
+                    <div class="p-3 bg-orange-50/70 border border-orange-100 rounded-xl flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-orange-800">노년 인구</div>
+                            <div class="text-[11px] text-orange-600">65세 이상</div>
+                        </div>
+                        <div class="text-right">
+                            <span id="percentElderly" class="text-xl font-extrabold text-orange-700">00.0</span>
+                            <span class="text-xs font-bold text-orange-600">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dependency Ratios Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex-1">
+                    <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-3 mb-4 flex items-center justify-between">
+                        <span>📈 주요 부양비 지표</span>
+                        <span class="text-[10px] text-slate-400 font-normal">(생산연령 100명당)</span>
+                    </h2>
+
+                    <div class="space-y-3">
+                        <!-- Youth Dependency -->
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-600 font-medium">👶 유소년 부양비</span>
+                            <span class="font-extrabold text-slate-800"><span id="ratioYouth">00.0</span> <span class="text-[10px] text-slate-400 font-normal">명</span></span>
+                        </div>
+                        
+                        <!-- Old Age Dependency -->
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-600 font-medium">👵 노년 부양비</span>
+                            <span class="font-extrabold text-orange-600"><span id="ratioElderly">00.0</span> <span class="text-[10px] text-slate-400 font-normal">명</span></span>
+                        </div>
+
+                        <!-- Total Dependency -->
+                        <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-xs font-bold">
+                            <span class="text-indigo-800">💼 총 부양비</span>
+                            <span class="text-indigo-700 text-sm"><span id="ratioTotal">00.0</span> <span class="text-[10px] text-indigo-400 font-normal">명</span></span>
+                        </div>
+
+                        <!-- Aging Index -->
+                        <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-xs">
+                            <span class="text-slate-600 font-medium">⏳ 노령화 지수 <span class="text-[10px] text-slate-400">(유소년 100명당)</span></span>
+                            <span class="font-extrabold text-slate-800"><span id="agingIndex">00.0</span> <span class="text-[10px] text-slate-400 font-normal">명</span></span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Classroom Discussion Questions Section -->
+        <section class="mt-8 bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-2xl shadow-md p-6 sm:p-8">
+            <div class="flex items-center gap-2 text-indigo-300 font-bold text-xs uppercase tracking-wider mb-2">
+                <span>💬 수업 탐구활동</span>
+                <span>•</span>
+                <span>모둠별 생각해볼 질문</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-6">
+                인구 구조 변화와 우리 사회의 미래
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Question 1 -->
+                <div class="bg-white/10 backdrop-blur-md rounded-xl p-5 border border-white/10 flex flex-col justify-between">
+                    <div>
+                        <div class="inline-block bg-indigo-500 text-white font-extrabold text-xs px-2.5 py-1 rounded-md mb-3">
+                            질문 1
+                        </div>
+                        <h3 class="font-bold text-base text-indigo-100 mb-2 leading-snug">
+                            출산율 감소와 기대수명 증가가 '유소년 부양비'와 '노년 부양비'에 각각 어떤 변화를 가져오나요?
+                        </h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            슬라이더를 움직여 '출산율'을 낮추고 '기대수명'을 늘려보세요. 생산연령 인구(15~64세) 1명이 감당해야 할 경제적 부양 부담이 유소년과 노년층에 대해 어떻게 달라지는지 비교해 설명해 봅시다.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-indigo-200">
+                        💡 <strong>힌트:</strong> 생산연령 인구 비율이 줄어들 때 '노년 부양비'의 상승 폭에 주목해 보세요.
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="bg-white/10 backdrop-blur-md rounded-xl p-5 border border-white/10 flex flex-col justify-between">
+                    <div>
+                        <div class="inline-block bg-rose-500 text-white font-extrabold text-xs px-2.5 py-1 rounded-md mb-3">
+                            질문 2
+                        </div>
+                        <h3 class="font-bold text-base text-rose-100 mb-2 leading-snug">
+                            우리나라가 '역피라미드형' 인구 구조로 변화할 때 발생할 수 있는 주요 사회 문제와 해결책은 무엇일까요?
+                        </h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            노년 인구 비중이 20%를 넘는 '초고령사회'에 진입했을 때 발생할 세금·연금 문제, 일손 부족, 지방 소멸 등의 문제점 중 하나를 선택하고, 이를 해결하기 위한 정부나 사회의 노력을 제안해 봅시다.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-rose-200">
+                        💡 <strong>힌트:</strong> 출산 장려 정책, 정년 연장, 외국인 인력 도입, 노인 복지 예산 등 다양한 측면에서 논의할 수 있습니다.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 text-center text-xs text-slate-400">
+        <p>중학교 3학년 사회 수업용 인구 구조 탐구 시뮬레이터 | 단원: Ⅱ. 세계의 인구 변동과 인구 문제</p>
+    </footer>
+
+    <script>
+        // 18 Age Brackets from 0-4 up to 85+
+        const AGE_GROUPS = [
+            "85세+", "80-84", "75-79", "70-74", "65-69",
+            "60-64", "55-59", "50-54", "45-49", "40-44",
+            "35-39", "30-34", "25-29", "20-24", "15-19",
+            "10-14", "5-9", "0-4"
+        ];
+
+        // Mid-point age for each bracket index
+        const MID_AGES = [
+            87.5, 82.5, 77.5, 72.5, 67.5,
+            62.5, 57.5, 52.5, 47.5, 42.5,
+            37.5, 32.5, 27.5, 22.5, 17.5,
+            12.5, 7.5, 2.5
+        ];
+
+        // DOM elements
+        const fertilityInput = document.getElementById('fertilityInput');
+        const lifeExpInput = document.getElementById('lifeExpInput');
+        const fertilityVal = document.getElementById('fertilityVal');
+        const lifeExpVal = document.getElementById('lifeExpVal');
+        const scenarioLabel = document.getElementById('scenarioLabel');
+
+        const pyramidRows = document.getElementById('pyramidRows');
+
+        const percentYouth = document.getElementById('percentYouth');
+        const percentWorking = document.getElementById('percentWorking');
+        const percentElderly = document.getElementById('percentElderly');
+
+        const barYouth = document.getElementById('barYouth');
+        const barWorking = document.getElementById('barWorking');
+        const barElderly = document.getElementById('barElderly');
+
+        const ratioYouth = document.getElementById('ratioYouth');
+        const ratioElderly = document.getElementById('ratioElderly');
+        const ratioTotal = document.getElementById('ratioTotal');
+        const agingIndex = document.getElementById('agingIndex');
+
+        const pyramidTypeBadge = document.getElementById('pyramidTypeBadge');
+        const pyramidIcon = document.getElementById('pyramidIcon');
+        const pyramidTypeName = document.getElementById('pyramidTypeName');
+        const pyramidTypeDesc = document.getElementById('pyramidTypeDesc');
+
+        const agingStatusText = document.getElementById('agingStatusText');
+        const stage1 = document.getElementById('stage1');
+        const stage2 = document.getElementById('stage2');
+        const stage3 = document.getElementById('stage3');
+
+        // Initial setup
+        window.addEventListener('DOMContentLoaded', () => {
+            fertilityInput.addEventListener('input', updateSimulation);
+            lifeExpInput.addEventListener('input', updateSimulation);
+            updateSimulation();
+        });
+
+        // Apply Preset scenario
+        function applyPreset(fertility, lifeExp, name) {
+            fertilityInput.value = fertility;
+            lifeExpInput.value = lifeExp;
+            scenarioLabel.textContent = name;
+            updateSimulation();
+        }
+
+        function calculateDemographics(tfr, lifeExpectancy) {
+            // Demographic math model modeling cohort survival and past birth trends
+            let cohortData = [];
+            let totalPop = 0;
+            let totalMale = 0;
+            let totalFemale = 0;
+
+            let youthPop = 0;   // 0 ~ 14
+            let workingPop = 0; // 15 ~ 64
+            let elderlyPop = 0; // 65+
+
+            for (let i = 0; i < AGE_GROUPS.length; i++) {
+                const age = MID_AGES[i];
+
+                // 1. Base Birth cohort relative to TFR
+                // Past cohorts (older ages) reflect historical TFR scaling
+                let ageFactor = Math.min(1.0, age / 80.0);
+                // Assume past fertility was closer to replacement level or higher if current TFR is extreme
+                let effectiveTFR = tfr * (1 - ageFactor * 0.3) + 2.0 * (ageFactor * 0.3);
+
+                // Base size for 5-year cohort
+                let baseSize = effectiveTFR * 12000;
+
+                // 2. Survival Probability sigmoid function based on Life Expectancy
+                // S(age) = 1 / (1 + exp((age - L) / k))
+                let k = 6.5; // slope factor for mortality curve
+                let survival = 1.0 / (1.0 + Math.exp((age - lifeExpectancy) / k));
+
+                let cohortTotal = baseSize * survival;
+
+                // Male / Female split (Sex ratio at birth ~ 105:100, female higher survival at old age)
+                let maleRatio = 0.51 * (1 - Math.max(0, (age - 60) * 0.003));
+                let femaleRatio = 1.0 - maleRatio;
+
+                let maleCount = cohortTotal * maleRatio;
+                let femaleCount = cohortTotal * femaleRatio;
+
+                cohortData.push({
+                    ageLabel: AGE_GROUPS[i],
+                    midAge: age,
+                    total: cohortTotal,
+                    male: maleCount,
+                    female: femaleCount
+                });
+
+                totalPop += cohortTotal;
+                totalMale += maleCount;
+                totalFemale += femaleCount;
+
+                // Aggregate into 3 main age categories
+                if (age < 15) {
+                    youthPop += cohortTotal;
+                } else if (age < 65) {
+                    workingPop += cohortTotal;
+                } else {
+                    elderlyPop += cohortTotal;
+                }
+            }
+
+            return {
+                cohorts: cohortData,
+                totalPop,
+                youthPop,
+                workingPop,
+                elderlyPop
+            };
+        }
+
+        function updateSimulation() {
+            const tfr = parseFloat(fertilityInput.value);
+            const lifeExp = parseFloat(lifeExpInput.value);
+
+            // Update numerical labels
+            fertilityVal.textContent = tfr.toFixed(2);
+            lifeExpVal.textContent = lifeExp;
+
+            // Calculate demographics
+            const data = calculateDemographics(tfr, lifeExp);
+
+            // Compute Percentages
+            const youthPct = (data.youthPop / data.totalPop) * 100;
+            const workingPct = (data.workingPop / data.totalPop) * 100;
+            const elderlyPct = (data.elderlyPop / data.totalPop) * 100;
+
+            // Compute Dependency Ratios (per 100 working-age people)
+            const youthDep = (data.youthPop / data.workingPop) * 100;
+            const elderlyDep = (data.elderlyPop / data.workingPop) * 100;
+            const totalDep = youthDep + elderlyDep;
+            const agingIdx = (data.elderlyPop / data.youthPop) * 100;
+
+            // Update Percentages in UI
+            percentYouth.textContent = youthPct.toFixed(1);
+            percentWorking.textContent = workingPct.toFixed(1);
+            percentElderly.textContent = elderlyPct.toFixed(1);
+
+            // Update Stacked Bar
+            barYouth.style.width = `${youthPct}%`;
+            barWorking.style.width = `${workingPct}%`;
+            barElderly.style.width = `${elderlyPct}%`;
+
+            // Update Dependency Ratios
+            ratioYouth.textContent = youthDep.toFixed(1);
+            ratioElderly.textContent = elderlyDep.toFixed(1);
+            ratioTotal.textContent = totalDep.toFixed(1);
+            agingIndex.textContent = isFinite(agingIdx) ? agingIdx.toFixed(1) : '999+';
+
+            // Find max cohort % for scaling bars relative to max
+            let maxCohortVal = 0;
+            data.cohorts.forEach(c => {
+                let malePct = (c.male / data.totalPop) * 100;
+                let femalePct = (c.female / data.totalPop) * 100;
+                if (malePct > maxCohortVal) maxCohortVal = malePct;
+                if (femalePct > maxCohortVal) maxCohortVal = femalePct;
+            });
+
+            // Prevent division by zero
+            if (maxCohortVal === 0) maxCohortVal = 1;
+            // Cap visual scale at ~10% for crisp display
+            let maxScalePct = Math.max(8.0, maxCohortVal * 1.1);
+
+            let rowsHTML = '';
+            data.cohorts.forEach(c => {
+                let malePct = (c.male / data.totalPop) * 100;
+                let femalePct = (c.female / data.totalPop) * 100;
+
+                let maleBarWidth = (malePct / maxScalePct) * 100;
+                let femaleBarWidth = (femalePct / maxScalePct) * 100;
+
+                // Color coding based on age bracket
+                let categoryBg = '';
+                let maleColor = 'bg-blue-500 hover:bg-blue-600';
+                let femaleColor = 'bg-rose-400 hover:bg-rose-500';
+
+                if (c.midAge < 15) {
+                    // Youth
+                    categoryBg = 'bg-emerald-50/40';
+                    maleColor = 'bg-emerald-500';
+                    femaleColor = 'bg-emerald-400';
+                } else if (c.midAge < 65) {
+                    // Working
+                    categoryBg = '';
+                    maleColor = 'bg-blue-500';
+                    femaleColor = 'bg-rose-400';
+                } else {
+                    // Elderly
+                    categoryBg = 'bg-orange-50/40';
+                    maleColor = 'bg-orange-500';
+                    femaleColor = 'bg-amber-500';
+                }
+
+                rowsHTML += `
+                    <div class="flex items-center h-4 sm:h-5 ${categoryBg} rounded transition-colors group px-0.5">
+                        <!-- Male Bar (Right-aligned, flows to left) -->
+                        <div class="w-1/2 flex justify-end items-center pr-1.5 gap-1">
+                            <span class="text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition">${malePct.toFixed(1)}%</span>
+                            <div class="h-3.5 ${maleColor} rounded-s-sm transition-all duration-200" style="width: ${maleBarWidth}%"></div>
+                        </div>
+
+                        <!-- Center Age Bracket Label -->
+                        <div class="w-12 shrink-0 text-center text-[10px] font-bold text-slate-600 select-none">
+                            ${c.ageLabel}
+                        </div>
+
+                        <!-- Female Bar (Left-aligned, flows to right) -->
+                        <div class="w-1/2 flex justify-start items-center pl-1.5 gap-1">
+                            <div class="h-3.5 ${femaleColor} rounded-e-sm transition-all duration-200" style="width: ${femaleBarWidth}%"></div>
+                            <span class="text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition">${femalePct.toFixed(1)}%</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            pyramidRows.innerHTML = rowsHTML;
+
+            updatePyramidDiagnosis(youthPct, workingPct, elderlyPct, tfr);
+        }
+
+        // Determine population pyramid type and society aging stage
+        function updatePyramidDiagnosis(youthPct, workingPct, elderlyPct, tfr) {
+            // Stage of Aging Society (UN standards: 7%, 14%, 20%)
+            stage1.className = "py-1.5 rounded-lg bg-slate-100 text-slate-400 font-medium";
+            stage2.className = "py-1.5 rounded-lg bg-slate-100 text-slate-400 font-medium";
+            stage3.className = "py-1.5 rounded-lg bg-slate-100 text-slate-400 font-medium";
+
+            if (elderlyPct >= 20.0) {
+                agingStatusText.textContent = "초고령사회 (20%+ )";
+                agingStatusText.className = "font-bold text-rose-600";
+                stage3.className = "py-1.5 rounded-lg bg-rose-600 text-white font-bold shadow-sm";
+            } else if (elderlyPct >= 14.0) {
+                agingStatusText.textContent = "고령사회 (14%+ )";
+                agingStatusText.className = "font-bold text-orange-600";
+                stage2.className = "py-1.5 rounded-lg bg-orange-500 text-white font-bold shadow-sm";
+            } else if (elderlyPct >= 7.0) {
+                agingStatusText.textContent = "고령화사회 (7%+ )";
+                agingStatusText.className = "font-bold text-amber-600";
+                stage1.className = "py-1.5 rounded-lg bg-amber-500 text-white font-bold shadow-sm";
+            } else {
+                agingStatusText.textContent = "청년 사회 (7% 미만)";
+                agingStatusText.className = "font-bold text-emerald-600";
+            }
+
+            // Pyramid Type Classification
+            if (tfr >= 2.5 && youthPct >= 30.0) {
+                // Pyramid / Expansion
+                pyramidTypeBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-amber-100 text-amber-900 border border-amber-300";
+                pyramidIcon.textContent = "🔺";
+                pyramidTypeName.textContent = "피라미드형 (초기 팽창형)";
+                pyramidTypeDesc.textContent = "출산율이 높고 유소년층(0~14세) 비중이 매우 큰 형태입니다. 개발도상국에서 주로 나타나며 인구가 급격히 증가합니다.";
+            } else if (tfr >= 1.8 && elderlyPct < 14.0) {
+                // Bell / Stationary
+                pyramidTypeBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-100 text-emerald-900 border border-emerald-300";
+                pyramidIcon.textContent = "🔔";
+                pyramidTypeName.textContent = "종형 (정체형)";
+                pyramidTypeDesc.textContent = "출산율이 인구 유지 수준(약 2.1명)에 가깝고 인구가 안정적으로 유지되는 형태입니다. 선진국의 이상적인 인구 구조 모델입니다.";
+            } else if (elderlyPct >= 20.0 || tfr < 1.0) {
+                // Inverted Pyramid
+                pyramidTypeBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-rose-100 text-rose-900 border border-rose-300";
+                pyramidIcon.textContent = "🔻";
+                pyramidTypeName.textContent = "역피라미드형 (초고령·감소형)";
+                pyramidTypeDesc.textContent = "유소년 비중이 극히 낮고 노년층이 상층부를 크게 차지하는 형태입니다. 인구 감소가 가속화되고 사회적 부양 부담이 극대화됩니다.";
+            } else {
+                // Urn / Regressive
+                pyramidTypeBadge.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-100 text-indigo-900 border border-indigo-300";
+                pyramidIcon.textContent = "🏺";
+                pyramidTypeName.textContent = "항아리형 (저출생 감퇴형)";
+                pyramidTypeDesc.textContent = "출산율 감소로 유소년층 비중이 생산연령층보다 좁아지는 형태입니다. 현재 대한민국과 주요 선진국에서 관찰됩니다.";
+            }
+        }
+    </script>
+</body>
+</html>
